@@ -1,0 +1,37 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@10.9.0
+2 info using node@v22.11.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\.npmrc
+5 silly config load:file:C:\Users\HP\.npmrc
+6 silly config load:file:C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm\etc\npmrc
+7 verbose title npm exec ng serve
+8 verbose argv "exec" "--" "ng" "serve"
+9 verbose logfile logs-max:10 dir:C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-19T14_30_44_267Z-
+10 verbose logfile C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-19T14_30_44_267Z-debug-0.log
+11 silly logfile start cleaning logs, removing 5 files
+12 silly logfile error removing log file C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T10_10_40_860Z-debug-0.log [Error: EPERM: operation not permitted, lstat 'C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T10_10_40_860Z-debug-0.log'] {
+12 silly logfile   errno: -4048,
+12 silly logfile   code: 'EPERM',
+12 silly logfile   syscall: 'lstat',
+12 silly logfile   path: 'C:\\Users\\HP\\Downloads\\projetfinal\\formula1_admin-develop\\%APPDATA%\\npm-cache\\_logs\\2026-04-15T10_10_40_860Z-debug-0.log'
+12 silly logfile }
+13 silly logfile error removing log file C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T10_23_39_413Z-debug-0.log [Error: EPERM: operation not permitted, lstat 'C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T10_23_39_413Z-debug-0.log'] {
+13 silly logfile   errno: -4048,
+13 silly logfile   code: 'EPERM',
+13 silly logfile   syscall: 'lstat',
+13 silly logfile   path: 'C:\\Users\\HP\\Downloads\\projetfinal\\formula1_admin-develop\\%APPDATA%\\npm-cache\\_logs\\2026-04-15T10_23_39_413Z-debug-0.log'
+13 silly logfile }
+14 silly logfile error removing log file C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T10_57_15_972Z-debug-0.log [Error: EPERM: operation not permitted, lstat 'C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T10_57_15_972Z-debug-0.log'] {
+14 silly logfile   errno: -4048,
+14 silly logfile   code: 'EPERM',
+14 silly logfile   syscall: 'lstat',
+14 silly logfile   path: 'C:\\Users\\HP\\Downloads\\projetfinal\\formula1_admin-develop\\%APPDATA%\\npm-cache\\_logs\\2026-04-15T10_57_15_972Z-debug-0.log'
+14 silly logfile }
+15 silly logfile error removing log file C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T17_22_15_476Z-debug-0.log [Error: EPERM: operation not permitted, lstat 'C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-15T17_22_15_476Z-debug-0.log'] {
+15 silly logfile   errno: -4048,
+15 silly logfile   code: 'EPERM',
+15 silly logfile   syscall: 'lstat',
+15 silly logfile   path: 'C:\\Users\\HP\\Downloads\\projetfinal\\formula1_admin-develop\\%APPDATA%\\npm-cache\\_logs\\2026-04-15T17_22_15_476Z-debug-0.log'
+15 silly logfile }
+16 silly logfile done cleaning log files

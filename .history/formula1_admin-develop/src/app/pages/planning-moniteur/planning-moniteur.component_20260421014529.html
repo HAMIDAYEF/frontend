@@ -1,0 +1,86 @@
+<div class="container-fluid p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold text-dark m-0">
+        <i class="bi bi-calendar-check me-2 text-primary"></i> Gestion des employés
+      </h2>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a routerLink="/employes" class="text-decoration-none">Employés</a></li>
+          <li class="breadcrumb-item active">Configuration Planning</li>
+        </ol>
+      </nav>
+    </div>
+    
+    <button class="btn btn-dark px-4 shadow-sm" (click)="saveAll()">
+      <i class="bi bi-cloud-check me-2"></i> Sauvegarder le planning
+    </button>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-4 p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+      <h5 class="fw-bold m-0">horaire hebdomadaire :</h5>
+      <span class="text-muted small text-uppercase" *ngIf="instructor">
+        Moniteur: <strong>{{ instructor.firstName }} {{ instructor.lastName }}</strong>
+      </span>
+    </div>
+
+    <div class="row g-3">
+      <div class="col" *ngFor="let day of weeklySchedule; let i = index">
+        <div class="day-column bg-light rounded-3 p-2 border h-100 text-center">
+          <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+            <span class="fw-bold small text-primary">{{ day.day }}</span>
+            <button class="btn btn-sm btn-outline-primary border-0 p-0" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#addTimeSlotModal"
+                    (click)="prepareAddTimeSlot(i)">
+              <i class="bi bi-plus-circle-fill"></i>
+            </button>
+          </div>
+
+          <div *ngFor="let slot of day.slots; let sIndex = index" 
+               class="slot-card bg-white border rounded-2 p-2 mb-2 shadow-sm position-relative">
+            <div class="small fw-bold">{{ slot.start_time }} - {{ slot.end_time }}</div>
+            <div class="text-muted" style="font-size: 0.7rem;">{{ slot.lesson_type }}</div>
+            
+            <button class="btn-close position-absolute top-0 end-0 p-1" 
+                    style="font-size: 0.5rem;"
+                    (click)="removeSlot(i, sIndex)"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addTimeSlotModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold">Nouvel Horaire</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">DE</label>
+          <input type="time" class="form-control bg-light" [(ngModel)]="newSlot.start_time">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">À</label>
+          <input type="time" class="form-control bg-light" [(ngModel)]="newSlot.end_time">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">TYPE</label>
+          <select class="form-select bg-light" [(ngModel)]="newSlot.lesson_type">
+            <option value="Conduite">Conduite</option>
+            <option value="Code">Code</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-dark w-100 py-3 fw-bold mt-2 shadow" 
+                (click)="addTimeSlot()" data-bs-dismiss="modal">
+          AJOUTER AU PLANNING
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

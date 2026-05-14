@@ -1,0 +1,90 @@
+<div class="container-fluid mt-4">
+  <div class="card shadow-sm border-0 rounded-4 p-3 mb-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-primary rounded-circle" (click)="prevWeek()"><i class="bi bi-chevron-left"></i></button>
+        <h5 class="fw-bold m-0">Semaine du {{ joursDates[0] | date:'dd/MM' }} au {{ joursDates[6] | date:'dd/MM/yyyy' }}</h5>
+        <button class="btn btn-outline-primary rounded-circle" (click)="nextWeek()"><i class="bi bi-chevron-right"></i></button>
+      </div>
+      <input type="date" class="form-control" [ngModel]="currentDate | date:'yyyy-MM-dd'" (change)="onDateChange($event)" style="width: 160px;">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 p-4 rounded-4 bg-white mb-4">
+        <label class="form-label small fw-bold text-muted">CANDIDAT</label>
+        <input type="text" class="form-control mb-3" [(ngModel)]="candidateSearchText" (input)="onCandidateSelect()" list="candidateList" placeholder="Chercher...">
+        <datalist id="candidateList"><option *ngFor="let c of allCandidates" [value]="getDisplayName(c)"></option></datalist>
+
+        <label class="form-label small fw-bold text-muted">MONITEUR</label>
+        <input type="text" class="form-control" [(ngModel)]="instructorSearchText" (input)="onInstructorSelect()" list="instructorList" placeholder="Chercher...">
+        <datalist id="instructorList"><option *ngFor="let m of allInstructors" [value]="getDisplayName(m)"></option></datalist>
+      </div>
+    </div>
+
+    <div class="col-md-9">
+      <div class="card shadow-sm border-0 rounded-4 bg-white overflow-hidden">
+        <div class="d-flex border-bottom bg-light">
+          <div style="width: 60px;"></div>
+          <div *ngFor="let jour of jours" class="flex-fill text-center py-3 fw-bold small">{{ jour }}</div>
+        </div>
+
+        <div class="d-flex position-relative" style="height: 720px; overflow-y: auto;">
+          <div style="width: 60px;" class="bg-light border-end text-center small pt-2">
+            <div *ngFor="let h of heures" style="height: 60px;" class="border-bottom fw-bold">{{ h }}h</div>
+          </div>
+
+          <div class="d-flex flex-fill">
+            <div *ngFor="let jourLabel of jours" class="flex-fill border-start position-relative">
+              
+              <div *ngFor="let plan of getFilteredSchedulesForDay(jourLabel)" 
+                   class="position-absolute opacity-50 shadow-sm"
+                   [ngClass]="getScheduleColorClass(plan.typeWork)"
+                   [ngStyle]="getScheduleStyles(plan)"
+                   (click)="handleSlotClick(plan, jourLabel)"
+                   style="cursor: pointer; left: 0; width: 100%; z-index: 5;">
+                <div class="p-1 text-white fw-bold text-uppercase" style="font-size: 0.6rem;">{{ plan.typeWork }}</div>
+              </div>
+
+              <div *ngFor="let s of getFilteredSessionsForDay(jourLabel)" 
+                   class="position-absolute rounded-3 p-2 bg-dark text-white shadow-sm"
+                   [ngStyle]="getEventStyles(s)"
+                   (click)="onSessionClick(s)"
+                   style="z-index: 10; cursor: pointer; left: 2%; width: 96%;">
+                <div class="fw-bold text-truncate" style="font-size: 0.75rem;">{{ getCandidateName(s) }}</div>
+                <div class="small opacity-75" style="font-size: 0.65rem;">{{ s.type_session }}</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="reservationModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4 p-3">
+      <div class="modal-body text-center">
+        <p class="fs-5">Voulez-vous réserver une séance pour le candidat <strong>{{ sessionForm.candidate_name }}</strong> ?</p>
+        
+        <div class="row g-2 mt-3 text-start">
+          <div class="col-6">
+            <label class="small fw-bold">DÉBUT SÉANCE</label>
+            <input type="datetime-local" class="form-control" [(ngModel)]="sessionForm.start_time">
+          </div>
+          <div class="col-6">
+            <label class="small fw-bold">FIN SÉANCE</label>
+            <input type="datetime-local" class="form-control" [(ngModel)]="sessionForm.end_time">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 d-flex justify-content-center gap-3">
+        <button class="btn btn-light px-4 fw-bold" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-primary px-4 fw-bold" (click)="saveSession()" data-bs-dismiss="modal">Réserver</button>
+      </div>
+    </div>
+  </div>
+</div>

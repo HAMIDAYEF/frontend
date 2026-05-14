@@ -1,0 +1,32 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@10.9.0
+2 info using node@v22.11.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\.npmrc
+5 silly config load:file:C:\Users\HP\.npmrc
+6 silly config load:file:C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm\etc\npmrc
+7 verbose title npm run dev
+8 verbose argv "run" "dev"
+9 verbose logfile logs-max:10 dir:C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-26T09_27_20_919Z-
+10 verbose logfile C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-26T09_27_20_919Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 verbose stack Error: Missing script: "dev"
+13 verbose stack
+13 verbose stack To see a list of scripts, run:
+13 verbose stack   npm run
+13 verbose stack     at #run (C:\Program Files\nodejs\node_modules\npm\lib\commands\run-script.js:111:13)
+13 verbose stack     at async RunScript.exec (C:\Program Files\nodejs\node_modules\npm\lib\commands\run-script.js:40:7)
+13 verbose stack     at async Npm.exec (C:\Program Files\nodejs\node_modules\npm\lib\npm.js:207:9)
+13 verbose stack     at async module.exports (C:\Program Files\nodejs\node_modules\npm\lib\cli\entry.js:74:5)
+14 error Missing script: "dev"
+14 error
+14 error To see a list of scripts, run:
+14 error   npm run
+15 verbose cwd C:\Users\HP\Downloads\projetfinal\formula1_admin-develop
+16 verbose os Windows_NT 10.0.26200
+17 verbose node v22.11.0
+18 verbose npm  v10.9.0
+19 verbose exit 1
+20 verbose code 1
+21 error A complete log of this run can be found in: C:\Users\HP\Downloads\projetfinal\formula1_admin-develop\%APPDATA%\npm-cache\_logs\2026-04-26T09_27_20_919Z-debug-0.log

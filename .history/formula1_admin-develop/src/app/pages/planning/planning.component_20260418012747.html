@@ -1,0 +1,428 @@
+<!-- ============================================================
+  FILE: planning.component.html
+  
+  Layout layers (z-index order):
+    1. Hour grid lines (background)
+    2. InstructorSchedule slots — blue dashed, pointer-events:none
+    3. Session events — colored cards, clickable
+  ============================================================ -->
+
+<div class="container-fluid mt-4 px-4">
+  <div class="row g-4">
+
+    <!-- ══════════════════════════════════════════
+         SIDEBAR
+    ══════════════════════════════════════════ -->
+    <div class="col-md-3 col-xl-2">
+      <div class="sidebar-card card border-0 shadow-sm rounded-4 p-3">
+
+        <!-- Date picker -->
+        <p class="sidebar-label">Navigation</p>
+        <input type="date"
+               class="form-control form-control-sm mb-3"
+               [ngModel]="currentDate | date:'yyyy-MM-dd'"
+               (change)="onDateChange($event)">
+
+        <!-- Week navigator -->
+        <div class="week-nav d-flex align-items-center justify-content-between mb-4">
+          <button class="btn btn-outline-primary btn-sm rounded-circle px-2"
+                  (click)="prevWeek()">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span class="small fw-semibold text-center">
+            Semaine<br>
+            <span class="text-primary">{{ jours[0] }} → {{ jours[6] }}</span>
+          </span>
+          <button class="btn btn-outline-primary btn-sm rounded-circle px-2"
+                  (click)="nextWeek()">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+
+        <hr class="opacity-15 my-2">
+
+        <!-- Instructor filter -->
+        <p class="sidebar-label">Filtrer par moniteur</p>
+        <select class="form-select form-select-sm mb-4"
+                [(ngModel)]="selectedFilterInstructor"
+                (ngModelChange)="onInstructorFilterChange()">
+          <option [ngValue]="null">Tous les moniteurs</option>
+          @for (m of allInstructors; track m.id) {
+            <option [ngValue]="m.id">
+              {{ m.firstName }} {{ m.lastName }}
+            </option>
+          }
+        </select>
+
+        <!-- Add button -->
+        <button class="btn btn-dark w-100 py-2 fw-bold shadow-sm"
+                (click)="openAddModal()"
+                data-bs-toggle="modal"
+                data-bs-target="#planningModal">
+          <i class="bi bi-plus-lg me-1"></i> Ajouter séance
+        </button>
+
+        <!-- Legend -->
+        <hr class="opacity-15 my-3">
+        <p class="sidebar-label">Légende</p>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-dot legend-dot--schedule"></span>
+            Créneau moniteur
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot event--conduite"></span>
+            Conduite
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot event--code"></span>
+            Code
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot event--creneau"></span>
+            Créneau candidat
+          </div>
+        </div>
+
+      </div><!-- /sidebar-card -->
+    </div><!-- /col sidebar -->
+
+    <!-- ══════════════════════════════════════════
+         CALENDAR
+    ══════════════════════════════════════════ -->
+    <div class="col-md-9 col-xl-10">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+        <!-- Day headers -->
+        <div class="cal-header d-flex border-bottom bg-light">
+          <div class="cal-gutter"></div>
+          @for (j of jours; track j) {
+            <div class="cal-day-header flex-fill text-center py-2 border-start">
+              <span class="day-label">{{ j }}</span>
+            </div>
+          }
+        </div>
+
+        <!-- Grid body -->
+        <div class="cal-body d-flex">
+
+          <!-- Hour gutter -->
+          <div class="cal-gutter cal-gutter--hours bg-light border-end">
+            @for (h of heures; track h) {
+              <div class="hour-cell text-muted small">{{ h }}h</div>
+            }
+          </div>
+
+          <!-- Day columns -->
+          <div class="d-flex flex-fill">
+            @for (jour of jours; track jour) {
+              <div class="cal-col flex-fill border-start position-relative">
+
+                <!-- ── Hour lines ── -->
+                @for (h of heures; track h) {
+                  <div class="hour-line"></div>
+                }
+
+                <!-- ── Layer 1 : InstructorSchedule (availability slots) ── -->
+                @for (slot of getFilteredSchedulesForDay(jour); track slot.id) {
+                  <div class="schedule-slot position-absolute rounded-3"
+                       [ngStyle]="getScheduleStyles(slot)">
+                    <span class="slot-time">
+                      {{ formatTime(slot.startTime ?? slot.start_time) }}
+                    </span>
+                    <span class="slot-instructor text-truncate d-block">
+                      {{ getScheduleInstructorName(slot) }}
+                    </span>
+                  </div>
+                }
+
+                <!-- ── Layer 2 : Sessions (booked with candidate) ── -->
+                @for (s of getFilteredSessionsForDay(jour); track s.id) {
+                  <div class="session-event position-absolute rounded-3 shadow-sm"
+                       [ngClass]="getEventClass(s.type_session)"
+                       [ngStyle]="getEventStyles(s)"
+                       (click)="openEditModal(s)"
+                       data-bs-toggle="modal"
+                       data-bs-target="#planningModal">
+
+                    <!-- Time range + type chip -->
+                    <div class="event-header d-flex justify-content-between align-items-center">
+                      <span class="event-time">
+                        {{ formatTime(s.start_time) }}–{{ formatTime(s.end_time) }}
+                      </span>
+                      <span class="event-type-chip">{{ s.type_session }}</span>
+                    </div>
+
+                    <!-- Candidate name -->
+                    <div class="event-candidate text-truncate">
+                      <i class="bi bi-person-fill me-1"></i>{{ getCandidateName(s) }}
+                    </div>
+
+                    <!-- Instructor name (via nested path) -->
+                    <div class="event-instructor text-truncate">
+                      <i class="bi bi-person-badge me-1"></i>{{ getInstructorName(s) }}
+                    </div>
+
+                  </div>
+                }
+
+              </div><!-- /cal-col -->
+            }
+          </div><!-- /day columns -->
+
+        </div><!-- /cal-body -->
+      </div><!-- /card -->
+    </div><!-- /col calendar -->
+
+  </div><!-- /row -->
+</div><!-- /container -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — Add / Edit session
+══════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="planningModal" tabindex="-1" aria-labelledby="planningModalLabel">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+
+      <!-- Header -->
+      <div class="modal-header border-0 bg-light rounded-top-4 px-4 pt-4 pb-3">
+        <h5 class="modal-title fw-bold" id="planningModalLabel">
+          <i class="bi bi-calendar-plus me-2 text-primary"></i>
+          {{ isEditMode ? 'Modifier la séance' : 'Nouvelle séance' }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body px-4 py-3">
+        <div class="row g-3">
+
+          <!-- ── Candidat ── -->
+          <div class="col-12">
+            <label class="form-label fw-semibold small text-muted text-uppercase mb-1">
+              Candidat <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-person text-primary"></i>
+              </span>
+              <input type="text"
+                     class="form-control"
+                     list="candidateList"
+                     placeholder="Tapez ou choisissez un candidat…"
+                     [(ngModel)]="selectedSession.candidate_name"
+                     (change)="onCandidateSelected()">
+            </div>
+            <datalist id="candidateList">
+              @for (c of allCandidates; track c.id) {
+                <option [value]="(c.firstName ) + ' ' + (c.lastName ?? c.lastName)"></option>
+              }
+            </datalist>
+          </div>
+
+          <!-- ── Moniteur (auto-filled, disabled) ── -->
+          <div class="col-12">
+            <label class="form-label fw-semibold small text-muted text-uppercase mb-1">
+              Moniteur <small class="fw-normal text-muted">(rempli automatiquement)</small>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-light">
+                <i class="bi bi-person-badge text-secondary"></i>
+              </span>
+              <input type="text"
+                     class="form-control bg-light fst-italic"
+                     [value]="selectedSession.instructor_name || 'Sélectionnez d\'abord un candidat'"
+                     disabled
+                     readonly>
+            </div>
+          </div>
+
+          <!-- ── Début ── -->
+          <div class="col-6">
+            <label class="form-label fw-semibold small text-muted text-uppercase mb-1">Début</label>
+            <input type="datetime-local"
+                   class="form-control"
+                   [(ngModel)]="selectedSession.start_time">
+          </div>
+
+          <!-- ── Fin ── -->
+          <div class="col-6">
+            <label class="form-label fw-semibold small text-muted text-uppercase mb-1">Fin</label>
+            <input type="datetime-local"
+                   class="form-control"
+                   [(ngModel)]="selectedSession.end_time">
+          </div>
+
+          <!-- ── Type de séance ── -->
+          <div class="col-12">
+            <label class="form-label fw-semibold small text-muted text-uppercase mb-1">Type de séance</label>
+            <div class="d-flex gap-2">
+              @for (type of ['Conduite', 'Code', 'Créneau']; track type) {
+                <button type="button"
+                        class="btn btn-sm flex-fill type-btn"
+                        [class.active]="selectedSession.type_session === type"
+                        [ngClass]="getEventClass(type)"
+                        (click)="selectedSession.type_session = type">
+                  {{ type }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ── Preview chip ── -->
+          <div class="col-12">
+            <div class="preview-chip rounded-3 px-3 py-2 d-flex align-items-center gap-2"
+                 [ngClass]="getEventClass(selectedSession.type_session)">
+              <i class="bi bi-person-fill"></i>
+              <span class="fw-bold">{{ selectedSession.candidate_name || 'Candidat' }}</span>
+              <span class="ms-auto opacity-75 small">{{ selectedSession.type_session }}</span>
+              <span class="opacity-75 small">·</span>
+              <span class="opacity-75 small">{{ selectedSession.instructor_name || '—' }}</span>
+            </div>
+          </div>
+
+        </div><!-- /row -->
+      </div><!-- /modal-body -->
+
+      <!-- Footer -->
+      <div class="modal-footer border-0 bg-light rounded-bottom-4 px-4 pb-4 pt-3">
+        @if (isEditMode) {
+          <button class="btn btn-outline-danger me-auto"
+                  (click)="confirmDeletion()"
+                  data-bs-dismiss="modal">
+            <i class="bi bi-trash me-1"></i> Supprimer
+          </button>
+        }
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-primary px-4 fw-bold"
+                (click)="saveSession()"
+                data-bs-dismiss="modal">
+          <i class="bi bi-check2 me-1"></i> Enregistrer
+        </button>
+      </div>
+
+    </div><!-- /modal-content -->
+  </div><!-- /modal-dialog -->
+</div><!-- /modal -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     COMPONENT STYLES
+     (move to planning.component.scss if preferred)
+══════════════════════════════════════════════════════════ -->
+<style>
+  /* ── Sidebar ─────────────────────────────────── */
+  .sidebar-card { background: #fff; }
+  .sidebar-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: .4rem;
+  }
+
+  /* ── Legend ─────────────────────────────────── */
+  .legend { display: flex; flex-direction: column; gap: .35rem; }
+  .legend-item { display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: #6b7280; }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .legend-dot--schedule {
+    background: #dbeafe;
+    border: 1.5px dashed #3b82f6;
+  }
+
+  /* ── Calendar grid ────────────────────────────── */
+  .cal-gutter   { width: 52px; flex-shrink: 0; }
+  .cal-day-header {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #374151;
+  }
+  .day-label { color: #1d4ed8; }
+  .cal-body  { height: 720px; overflow-y: auto; }
+  .cal-gutter--hours { display: flex; flex-direction: column; }
+  .hour-cell {
+    height: 60px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 4px;
+    font-size: .72rem;
+  }
+  .cal-col { min-width: 0; }
+  .hour-line { height: 60px; border-bottom: 1px solid #e5e7eb; }
+
+  /* ── Availability slot (InstructorSchedule) ──── */
+  .schedule-slot {
+    background : #dbeafe;
+    border     : 1.5px dashed #3b82f6;
+    opacity    : .75;
+    z-index    : 5;
+    pointer-events: none;   /* click-through to sessions below */
+    padding    : 3px 6px;
+    overflow   : hidden;
+  }
+  .slot-time     { font-size: .68rem; font-weight: 700; color: #1d4ed8; }
+  .slot-instructor { font-size: .65rem; color: #3b82f6; }
+
+  /* ── Session event cards ─────────────────────── */
+  .session-event {
+    z-index    : 10;
+    cursor     : pointer;
+    overflow   : hidden;
+    padding    : 4px 7px;
+    transition : transform .12s, filter .12s;
+  }
+  .session-event:hover { transform: scale(1.02); filter: brightness(.96); }
+
+  .event-header   { margin-bottom: 2px; }
+  .event-time     { font-size: .68rem; font-weight: 600; opacity: .8; }
+  .event-type-chip{
+    font-size   : .58rem;
+    font-weight : 700;
+    padding     : 1px 5px;
+    border-radius: 20px;
+    background  : rgba(0,0,0,.12);
+  }
+  .event-candidate { font-size: .8rem;  font-weight: 700; }
+  .event-instructor{ font-size: .7rem;  opacity: .75; }
+
+  /* ── Session colour themes ────────────────────── */
+  /* Conduite — green */
+  .event--conduite {
+    background  : #d1fae5;
+    border-left : 4px solid #059669;
+    color       : #064e3b;
+  }
+  .event--conduite .event-type-chip { background: #059669; color: #fff; }
+
+  /* Code — amber */
+  .event--code {
+    background  : #fef3c7;
+    border-left : 4px solid #d97706;
+    color       : #78350f;
+  }
+  .event--code .event-type-chip { background: #d97706; color: #fff; }
+
+  /* Créneau — violet */
+  .event--creneau {
+    background  : #ede9fe;
+    border-left : 4px solid #7c3aed;
+    color       : #4c1d95;
+  }
+  .event--creneau .event-type-chip { background: #7c3aed; color: #fff; }
+
+  /* ── Type selector buttons in modal ─────────── */
+  .type-btn         { opacity: .55; border: 2px solid transparent; transition: opacity .15s; }
+  .type-btn.active  { opacity: 1;   border-color: rgba(0,0,0,.25); }
+
+  /* ── Preview chip in modal ───────────────────── */
+  .preview-chip { font-size: .82rem; }
+</style>

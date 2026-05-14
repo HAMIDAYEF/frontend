@@ -1,0 +1,162 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { PlanningService } from '../../services/planning.service';
+import { SessionService } from '../../services/session.service';
+import { InstructorService } from '../../services/instructor.service';   // ← Ajoute ceci
+import { CandidateService } from '../../services/candidate.service';     // ← Ajoute ceci
+
+@Component({
+  selector: 'app-planning',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './planning.component.html',
+  styleUrls: ['./planning.component.scss']
+})
+export class PlanningComponent implements OnInit {
+
+  schedules: any[] = [];
+  sessions: any[] = [];
+  allInstructors: any[] = [];
+  allCandidates: any[] = [];
+
+  selectedFilterInstructor: number | null = null;
+
+  jours: string[] = [];
+  heures: number[] = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+  currentDate = new Date();
+
+  isEditMode = false;
+  selectedSession: any = {
+    candidate_id: null,
+    start_time: '',
+    end_time: '',
+    type_session: 'Conduite'
+  };
+
+  constructor(
+    private planningService: PlanningService,
+    private sessionService: SessionService,
+    private instructorService: InstructorService,
+    private candidateService: CandidateService
+  ) {}
+
+  ngOnInit() {
+    this.generateWeek(this.currentDate);
+    this.loadInstructors();
+    this.loadCandidates();
+    this.loadAllData();
+  }
+
+  loadInstructors() {
+    this.instructorService.getAll().subscribe({
+      next: (data: any) => {
+        this.allInstructors = Array.isArray(data) ? data : (data.records || []);
+        console.log('✅ Moniteurs chargés:', this.allInstructors);
+      },
+      error: (err) => console.error('Erreur chargement moniteurs:', err)
+    });
+  }
+
+  loadCandidates() {
+    this.candidateService.getAll().subscribe({
+      next: (data: any) => {
+        this.allCandidates = Array.isArray(data) ? data : (data.records || []);
+        console.log('✅ Candidats chargés:', this.allCandidates);
+      },
+      error: (err) => console.error('Erreur chargement candidats:', err)
+    });
+  }
+
+  loadAllData() {
+    this.loadSchedules();
+    this.loadSessions();
+  }
+
+  loadSchedules() {
+    const obs = this.selectedFilterInstructor 
+      ? this.planningService.getByInstructor(this.selectedFilterInstructor)
+      : this.planningService.getAll();
+
+    obs.subscribe({
+      next: (data: any) => {
+        this.schedules = Array.isArray(data) ? data : (data.records || []);
+      },
+      error: (err) => console.error('Error loading schedules:', err)
+    });
+  }
+
+  loadSessions() {
+    let query = '?join=candidate&join=candidate.instructor';
+
+    if (this.selectedFilterInstructor) {
+      query += `&where[candidate][instructorId]=${this.selectedFilterInstructor}`;
+    }
+
+    this.sessionService.getAll(query).subscribe({
+      next: (data: any) => {
+        const rawData = Array.isArray(data) ? data : (data.records || data || []);
+        this.sessions = rawData.map((s: any) => ({
+          ...s,
+          start_time: s.start_time ? new Date(s.start_time) : null,
+          end_time: s.end_time ? new Date(s.end_time) : null,
+        }));
+      },
+      error: (err) => console.error('Error loading sessions:', err)
+    });
+  }
+
+  // ==================== Filtre moniteur ====================
+  onInstructorFilterChange() {
+    this.loadAllData();
+  }
+
+  // ==================== Quand on choisit un candidat dans le modal ====================
+  onCandidateSearchChange() {
+    const value = this.selectedSession.candidate_name?.trim();
+    if (!value) {
+      this.selectedSession.candidate_id = null;
+      this.selectedSession.instructor_name = '';
+      return;
+    }
+
+    const found = this.allCandidates.find(c => {
+      const fullName = `${c.firstName || c.first_name || ''} ${c.lastName || c.last_name || ''}`.trim();
+      return fullName.toLowerCase() === value.toLowerCase();
+    });
+
+    if (found) {
+      this.selectedSession.candidate_id = found.id;
+      // Affichage automatique du moniteur du candidat
+      const instr = found.instructor || found.Instructor;
+      this.selectedSession.instructor_name = instr 
+        ? `${instr.firstName || instr.first_name || ''} ${instr.lastName || instr.last_name || ''}`.trim()
+        : 'Moniteur non trouvé';
+    } else {
+      this.selectedSession.candidate_id = null;
+      this.selectedSession.instructor_name = '';
+    }
+  }
+
+  // ==================== Autres méthodes (inchangées) ====================
+  getFilteredSessionsForDay(jourStr: string): any[] {
+    return this.sessions.filter(s => {
+      if (!s.start_time) return false;
+      const dayStr = this.getDayString(s.start_time);
+      return dayStr === jourStr;
+    });
+  }
+
+  getCandidateName(s: any): string {
+    const c = s.candidate;
+    return c ? `${c.firstName || c.first_name || ''} ${c.lastName || c.last_name || ''}`.trim() : 'Inconnu';
+  }
+
+  getInstructorName(s: any): string {
+    const instr = s.candidate?.instructor || s.candidate?.Instructor;
+    return instr 
+      ? `${instr.firstName || instr.first_name || ''} ${instr.lastName || instr.last_name || ''}`.trim() 
+      : 'Inconnu';
+  }
+
+  // ... (le reste de tes méthodes : formatTime, getEventStyles, generateWeek, openAddModal, saveSession, etc. restent les mêmes)

@@ -1,0 +1,155 @@
+<div class="container-fluid p-4 bg-light min-vh-100">
+  
+  <div class="mb-4">
+    <h3 class="fw-bold">Bons baisers du système, Yassin !</h3>
+    <p class="text-muted small text-uppercase fw-bold">Accueil Opérationnel</p>
+  </div>
+
+  <div class="mb-5">
+    <h6 class="fw-bold text-muted mb-3 small">ACCÈS DIRECT</h6>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <button class="btn btn-white border shadow-sm w-100 py-3 rounded-3" data-bs-toggle="modal" data-bs-target="#addCandidatModal">
+          <i class="bi bi-plus-circle me-2 text-primary"></i> AJOUTER CANDIDAT
+        </button>
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-white border shadow-sm w-100 py-3 rounded-3" [routerLink]="['/planning']">
+          <i class="bi bi-calendar3 me-2 text-success"></i> AJOUTER SÉANCE
+        </button>
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-white border shadow-sm w-100 py-3 rounded-3" data-bs-toggle="modal" data-bs-target="#addPaiementModal">
+          <i class="bi bi-cash-stack me-2 text-warning"></i> ENCAISSER PAIEMENT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+      <h5 class="fw-bold mb-0">SESSIONS DE LA SEMAINE</h5>
+      <button class="btn btn-sm btn-light text-primary fw-bold" [routerLink]="['/planning']">VOIR TOUT</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th class="border-0 ps-4">CANDIDAT</th>
+            <th class="border-0">MONITEUR</th>
+            <th class="border-0">DATE & HEURE</th>
+            <th class="border-0">TYPE</th>
+            <th class="border-0">STATUT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of sessionsSemaine">
+            <td class="ps-4 fw-bold">{{ s.candidate?.firstName }} {{ s.candidate?.lastName }}</td>
+            <td>{{ s.instructor?.firstName }} {{ s.instructor?.lastName }}</td>
+            <td>{{ s.startTime | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <span class="badge bg-opacity-10" 
+                    [ngClass]="s.typeSession === 'Conduite' ? 'bg-primary text-primary' : 'bg-info text-info'">
+                {{ s.typeSession }}
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ s.status || 'Programmé' }}</span>
+            </td>
+          </tr>
+          <tr *ngIf="sessionsSemaine?.length === 0">
+            <td colspan="5" class="text-center py-4 text-muted">Aucune séance prévue cette semaine</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4">
+    </div>
+
+</div>
+
+<div class="modal fade" id="addCandidatModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title fw-bold text-uppercase">
+          <i class="bi bi-plus-circle me-2"></i> Nouveau Candidat
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <h5 class="text-center mb-4 text-muted">Fiche d'inscription du candidat</h5>
+        <form class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Nom</label>
+            <input type="text" class="form-control" [(ngModel)]="form.lastName" name="lastName" placeholder="Nom" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Prénom</label>
+            <input type="text" class="form-control" [(ngModel)]="form.firstName" name="firstName" placeholder="Prénom" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Date de naissance</label>
+            <input type="date" class="form-control" [(ngModel)]="form.birthDate" name="birthDate" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Date d'inscription</label>
+            <input type="date" class="form-control" [(ngModel)]="form.registrationDate" name="registrationDate" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Numéro de téléphone</label>
+            <input type="tel" class="form-control" [(ngModel)]="form.phone" name="phone" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Email</label>
+            <input type="email" class="form-control" [(ngModel)]="form.email" name="email">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Type de permis</label>
+            <select class="form-select" [(ngModel)]="form.licenseType" name="licenseType" required>
+              <option value="B">B</option>
+              <option value="A">A</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Groupe Sanguin</label>
+            <select class="form-select" [(ngModel)]="form.bloodType" name="bloodType" required>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label small fw-bold">Adresse</label>
+            <input type="text" class="form-control" [(ngModel)]="form.address" name="address">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Moniteur affecté</label>
+            <input class="form-control" list="instructorList" [(ngModel)]="instructorName" name="instructorName" placeholder="Choisir un moniteur...">
+            <datalist id="instructorList">
+              <option *ngFor="let ins of allInstructors" [value]="ins.firstName + ' ' + ins.lastName"></option>
+            </datalist>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Prix Total (DA)</label>
+            <input type="number" class="form-control" [(ngModel)]="form.totalPrice" name="totalPrice" min="0">
+          </div>
+          <div class="col-12 text-end mt-4">
+            <button type="button" class="btn btn-primary px-5 shadow-sm rounded-3" (click)="addCandidat()">
+              <i class="bi bi-check-lg me-2"></i> ENREGISTRER LE CANDIDAT
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

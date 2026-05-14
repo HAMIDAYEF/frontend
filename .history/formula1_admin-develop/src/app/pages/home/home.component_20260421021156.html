@@ -1,0 +1,175 @@
+<div class="container-fluid p-4 bg-light min-vh-100">
+  
+  <div class="mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small text-uppercase fw-bold">
+        <li class="breadcrumb-item">Home</li>
+        <li class="breadcrumb-item active">Accueil Opérationnel</li>
+      </ol>
+    </nav>
+    <h3 class="fw-bold">Bons baisers du système, Yassin !</h3>
+    <p class="text-muted">Que l'ordre règne et la route soit douce.</p>
+  </div>
+
+  <div class="mb-5">
+    <h6 class="fw-bold text-muted mb-3">ACCÈS DIRECT</h6>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <button class="btn btn-white border shadow-sm w-100 py-3 rounded-3 hover-btn" 
+                data-bs-toggle="modal" 
+                data-bs-target="#addCandidatModal">
+          <i class="bi bi-plus-circle me-2 text-primary"></i> AJOUTER CANDIDAT
+        </button>
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-white border shadow-sm w-100 py-3 rounded-3 hover-btn" 
+                data-bs-toggle="modal" 
+                data-bs-target="#planningModal">
+          <i class="bi bi-calendar3 me-2 text-success"></i> AJOUTER SÉANCE
+        </button>
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-white border shadow-sm w-100 py-3 rounded-3 hover-btn" routerLink="/paiements">
+          <i class="bi bi-cash-stack me-2 text-warning"></i> AJOUTER PAIEMENT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-0">
+      <h5 class="fw-bold m-0 text-dark">EXAMENS PRÉVUS CETTE SEMAINE</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light text-uppercase small">
+          <tr>
+            <th class="ps-4">Date / Heure</th>
+            <th>Candidat</th>
+            <th>Type Examen</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody class="border-top-0">
+          <tr class="align-middle" *ngFor="let exam of exams">
+            <td class="ps-4 py-3">
+               <span class="d-block fw-bold">{{ exam.date }}</span>
+               <small class="text-muted">{{ exam.time }}</small>
+            </td>
+            <td class="fw-bold">{{ exam.candidate }}</td>
+            <td>
+              <span class="badge rounded-pill px-3" 
+                    [ngClass]="exam.type === 'Code' ? 'bg-info-subtle text-info' : 'bg-success-subtle text-success'">
+                {{ exam.type }}
+              </span>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-light border p-2">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addCandidatModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title fw-bold text-uppercase">
+          <i class="bi bi-plus-circle me-2"></i> Nouveau Candidat
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Nom</label>
+            <input type="text" class="form-control" [(ngModel)]="form.lastName" name="lastName" placeholder="Nom" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Prénom</label>
+            <input type="text" class="form-control" [(ngModel)]="form.firstName" name="firstName" placeholder="Prénom" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Date de naissance</label>
+            <input type="date" class="form-control" [(ngModel)]="form.birthDate" name="birthDate" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Date d'inscription</label>
+            <input type="date" class="form-control" [(ngModel)]="form.registrationDate" name="registrationDate" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Numéro de téléphone</label>
+            <input type="tel" class="form-control" [(ngModel)]="form.phone" name="phone" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Type de permis</label>
+            <select class="form-select" [(ngModel)]="form.licenseType" name="licenseType">
+              <option value="B">B</option>
+              <option value="A">A</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Moniteur affecté</label>
+            <input class="form-control" list="instructorDataList" [(ngModel)]="instructorName" name="instructorName" placeholder="Choisir un moniteur...">
+            <datalist id="instructorDataList">
+              <option *ngFor="let ins of instructors" [value]="ins.firstName + ' ' + ins.lastName"></option>
+            </datalist>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Prix Total</label>
+            <input type="number" class="form-control" [(ngModel)]="form.totalPrice" name="totalPrice">
+          </div>
+          <div class="col-12 text-end mt-4">
+            <button type="button" (click)="addCandidat()" class="btn btn-primary px-4 shadow-sm" data-bs-dismiss="modal">
+              Ajouter le candidat
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="planningModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold">
+          {{ isEditMode ? 'Modifier' : 'Ajouter' }} une séance
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4 row g-3">
+        <div class="col-12">
+          <label class="small fw-bold text-muted">CANDIDAT</label>
+          <input type="text" class="form-control shadow-sm border-2" 
+                 [(ngModel)]="selectedSession.candidate_name" name="candidate_name"
+                 list="candidateList" placeholder="Rechercher un candidat...">
+          <datalist id="candidateList">
+            <option *ngFor="let c of allCandidates" [value]="getDisplayName(c)"></option>
+          </datalist>
+        </div>
+
+        <div class="col-12">
+           <label class="small fw-bold text-muted">MONITEUR</label>
+          <input type="text" class="form-control shadow-sm border-2" 
+                 [(ngModel)]="selectedSession.instructor_name" name="instructor_name"
+                 list="instructorList" placeholder="Rechercher un moniteur...">
+           <datalist id="instructorList">
+             <option *ngFor="let m of instructors" [value]="getDisplayName(m)"></option>
+           </datalist>
+        </div>
+        <div class="col-12 mt-3">
+          <button class="btn btn-dark w-100 py-3 fw-bold shadow" (click)="onInstructorSearchChange()" data-bs-dismiss="modal">
+            ENREGISTRER LA SÉANCE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

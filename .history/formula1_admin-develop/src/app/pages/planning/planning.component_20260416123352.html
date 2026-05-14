@@ -1,0 +1,181 @@
+<div class="container-fluid mt-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 p-3 mb-4 rounded-4 bg-white">
+        <h6 class="fw-bold text-muted mb-3 small text-uppercase">Navigation</h6>
+        
+        <input type="date" class="form-control mb-3 border-2" 
+               [ngModel]="currentDate | date:'yyyy-MM-dd'" 
+               (change)="onDateChange($event)">
+
+        <div class="d-flex justify-content-between mb-4 align-items-center">
+          <button class="btn btn-outline-primary btn-sm rounded-circle" (click)="prevWeek()">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span class="small fw-bold">Semaine du {{ jours[0] }}</span>
+          <button class="btn btn-outline-primary btn-sm rounded-circle" (click)="nextWeek()">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+
+        <hr class="opacity-10">
+
+        <h6 class="fw-bold text-muted mb-2 small text-uppercase">Filtrer par Moniteur</h6>
+        <select class="form-select mb-4 border-2 shadow-sm" 
+                [(ngModel)]="selectedFilterInstructor" 
+                (ngModelChange)="onInstructorFilterChange()">
+          <option [ngValue]="null">Tous les moniteurs</option>
+          @for (m of allInstructors; track m.id) {
+            <option [ngValue]="m.id">
+              {{ m.first_name || m.firstName }} {{ m.last_name || m.lastName }}
+            </option>
+          }
+        </select>
+
+        <button class="btn btn-dark w-100 py-2 shadow-sm fw-bold" 
+                (click)="openAddModal()" 
+                data-bs-toggle="modal" 
+                data-bs-target="#planningModal">
+          <i class="bi bi-plus-lg me-2"></i> AJOUTER SÉANCE
+        </button>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="col-md-9">
+      <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
+        <div class="d-flex border-bottom bg-light">
+          <div style="width: 60px;"></div>
+          @for (j of jours; track j) {
+            <div class="flex-fill text-center py-3 fw-bold border-start small text-uppercase">{{ j }}</div>
+          }
+        </div>
+
+        <div class="d-flex position-relative" style="height: 720px; overflow-y: auto;">
+          <div style="width: 60px;" class="bg-light border-end">
+            @for (h of heures; track h) {
+              <div style="height: 60px;" class="text-center small text-muted pt-2 border-bottom">{{ h }}h</div>
+            }
+          </div>
+
+          <div class="d-flex flex-fill">
+            @for (jour of jours; track jour) {
+              <div class="flex-fill border-start position-relative">
+                @for (h of heures; track h) {
+                  <div style="height: 60px;" class="border-bottom opacity-25"></div>
+                }
+
+                @for (s of getFilteredSessionsForDay(jour); track s.id) {
+                  <div class="session-event shadow-sm position-absolute rounded-3 p-2"
+                       [ngClass]="getEventClass(s.type_session || s.session_type)"
+                       [ngStyle]="getEventStyles(s)"
+                       (click)="openEditModal(s)"
+                       data-bs-toggle="modal" 
+                       data-bs-target="#planningModal"
+                       style="cursor: pointer;">
+                    
+                    <div class="fw-bold text-truncate" style="font-size: 0.75rem;">
+                      {{ formatTime(s.start_time) }} - {{ s.type_session || s.session_type }}
+                    </div>
+                    
+                    <div class="fw-bold text-truncate mt-1" style="font-size: 0.85rem;">
+                      {{ getCandidateName(s) }}
+                    </div>
+                    
+                    <div class="small mt-1 d-flex align-items-center opacity-90" style="font-size: 0.75rem">
+                      <i class="bi bi-person-badge me-1"></i> {{ getInstructorName(s) }}
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="planningModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold">
+          {{ isEditMode ? 'Modifier' : 'Ajouter' }} une séance
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      
+      <div class="modal-body p-4 row g-3">
+        <!-- Candidate -->
+        <div class="col-12">
+          <label class="small fw-bold text-muted">CANDIDAT</label>
+          <input type="text" 
+                 class="form-control shadow-sm border-2" 
+                 [(ngModel)]="selectedSession.candidate_name" 
+                 (change)="onCandidateSearchChange()"
+                 list="candidateList" 
+                 placeholder="Tapez ou choisissez...">
+          <datalist id="candidateList">
+            @for (c of allCandidates; track c.id) {
+              <option [value]="(c.first_name || c.firstName) + ' ' + (c.last_name || c.lastName)"></option>
+            }
+          </datalist>
+        </div>
+
+        <!-- Instructor -->
+        <div class="col-12">
+          <label class="small fw-bold text-muted">MONITEUR</label>
+          <input type="text" 
+                 class="form-control shadow-sm border-2" 
+                 [(ngModel)]="selectedSession.instructor_name" 
+                 (change)="onInstructorSearchChange()"
+                 list="instructorList" 
+                 placeholder="Tapez ou choisissez...">
+          <datalist id="instructorList">
+            @for (m of allInstructors; track m.id) {
+              <option [value]="(m.first_name || m.firstName) + ' ' + (m.last_name || m.lastName)"></option>
+            }
+          </datalist>
+        </div>
+
+        <div class="col-6">
+          <label class="small fw-bold text-muted">DÉBUT</label>
+          <input type="datetime-local" class="form-control" [(ngModel)]="selectedSession.start_time">
+        </div>
+        
+        <div class="col-6">
+          <label class="small fw-bold text-muted">FIN</label>
+          <input type="datetime-local" class="form-control" [(ngModel)]="selectedSession.end_time">
+        </div>
+        
+        <div class="col-12">
+          <label class="small fw-bold text-muted">TYPE DE SÉANCE</label>
+          <select class="form-select" [(ngModel)]="selectedSession.type_session">
+            <option value="Conduite">Conduite</option>
+            <option value="Code">Code</option>
+            <option value="Créneau">Créneau</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer bg-light border-0 px-4 py-3 rounded-bottom-4">
+        @if (isEditMode) {
+          <button class="btn btn-outline-danger me-auto fw-bold" 
+                  (click)="confirmDeletion()" 
+                  data-bs-dismiss="modal">
+            <i class="bi bi-trash"></i> Supprimer
+          </button>
+        }
+        <button class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-primary px-4 fw-bold shadow-sm" 
+                (click)="saveSession()" 
+                data-bs-dismiss="modal">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

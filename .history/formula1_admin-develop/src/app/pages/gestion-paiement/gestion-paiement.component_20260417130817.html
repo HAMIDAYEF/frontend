@@ -1,0 +1,39 @@
+<table class="table table-hover align-middle mb-0 text-center">
+  <thead class="table-light">
+    <tr>
+      <th class="py-3">CANDIDAT</th>
+      <th class="py-3">MONTANT</th>
+      <th class="py-3">RESTE À PAYER</th>
+      <th class="py-3">DATE</th>
+      <th class="py-3">ACTION</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let p of filteredPayments">
+      <td class="fw-bold text-primary">{{ getCandidateDisplay(p) }}</td>
+      <td>
+        <span class="fw-bold">{{ p.amount }} DA</span>
+      </td>
+      <td>
+        <span class="fw-bold" 
+              [ngClass]="{'text-danger': p.remainingAmount > 0, 'text-success': p.remainingAmount === 0}">
+          {{ p.remainingAmount > 0 ? p.remainingAmount + ' DA' : 'Payé' }}
+        </span>
+      </td>
+      <td>{{ p.displayDate | date:'dd/MM/yyyy HH:mm' }}</td>
+      <td>
+        <button class="btn btn-sm btn-light border text-primary me-1" 
+                (click)="editPaiement(p)" data-bs-toggle="modal" data-bs-target="#addPaiementModal">
+          <i class="bi bi-pencil"></i>
+        </button>
+        <button class="btn btn-sm btn-light border text-danger" 
+                (click)="selectToDelete(p)" data-bs-toggle="modal" data-bs-target="#deletePaiementModal">
+          <i class="bi bi-trash"></i>
+        </button>
+      </td>
+    </tr>
+    <tr *ngIf="filteredPayments.length === 0">
+      <td colspan="5" class="py-4 text-muted">Aucun paiement trouvé</td>
+    </tr>
+  </tbody>
+</table>
